@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Next</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="vendor/mp4-muxer.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <main class="workspace">
+      <section class="editor-pane" aria-label="HTML code editor">
+        <header class="pane-header">
+          <h1 class="brand">Motion Next</h1>
+          <div class="actions">
+            <button id="pasteBtn" class="btn-sm" title="Paste HTML from clipboard">Paste</button>
+            <button id="clearBtn" class="btn-sm" title="Clear editor">Clear</button>
+          </div>
+        </header>
+        <div class="editor-wrap">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+          <textarea id="codeInput" aria-label="Animation HTML code" spellcheck="false" placeholder="Paste full HTML code here..."></textarea>
+        </div>
+      </section>
+
+      <section class="preview-pane" aria-label="Preview and export">
+        <header class="pane-header">
+          <div class="status-group">
+            <span id="resDimensions" class="res-label">—</span>
+            <span id="statusBadge" class="status-badge" role="status" hidden>
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="statusText"></span>
+            </span>
+          </div>
+          <div class="actions">
+            <input id="filenameInput" class="filename-input" type="text" placeholder="motion-next" aria-label="Export filename prefix" title="Export filename prefix" />
+            <select id="resolutionSelect" aria-label="Output resolution">
+              <option value="1080">1080p (FHD)</option>
+              <option value="1440">2K (QHD)</option>
+              <option value="2160" selected>4K (UHD)</option>
+            </select>
+            <select id="qualitySelect" aria-label="Export bitrate quality">
+              <option value="standard">Standard</option>
+              <option value="high" selected>High</option>
+              <option value="master">Master</option>
+            </select>
+            <button id="exportBtn" class="btn-primary">Export</button>
+          </div>
+        </header>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-empty">Paste HTML code to preview</div>
+          <iframe id="previewIframe" title="HTML animation preview"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <footer class="timeline-bar" aria-label="Timeline controls">
+      <div class="transport-controls">
+        <button id="playPauseBtn" class="btn-transport" aria-label="Play" title="Play / Pause (Space)">
+          <svg id="playPauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="7,4 20,12 7,20"></polygon>
+          </svg>
+        </button>
+        <div id="timecodeDisplay" class="timecode-display" aria-label="Current time">
+          <span id="timecodeCurrent" class="tc-current">00:00.00</span>
+          <span class="tc-sep">/</span>
+          <span id="timecodeTotal" class="tc-total">00:10.00</span>
+        </div>
+      </div>
+
+      <div
+        id="timelineTrack"
+        class="timeline-track"
+        role="slider"
+        tabindex="0"
+        aria-label="Animation timeline"
+        aria-valuemin="0"
+        aria-valuemax="10"
+        aria-valuenow="0"
+      >
+        <div id="timelineRuler" class="timeline-ruler"></div>
+        <div id="timelineFill" class="timeline-fill"></div>
+        <div id="timelinePlayhead" class="timeline-playhead"></div>
+      </div>
+
+      <button id="downloadCoverBtn" class="btn-snapshot" title="Capture current frame as PNG">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Cover</span>
+      </button>
+    </footer>
+  </div>
+
+  <div class="overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal">
+      <h2 id="exportTitle">Rendering MP4</h2>
+      <p id="exportDetail">Preparing H.264 encoder...</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="exportProgressFill"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="exportFrameCount">0 / 0 frames</span>
+        <button id="cancelExportBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <iframe id="renderIframe" title="Frame renderer" style="position:fixed; left:-99999px; top:-99999px; border:none;"></iframe>
+</body>
+</html>
